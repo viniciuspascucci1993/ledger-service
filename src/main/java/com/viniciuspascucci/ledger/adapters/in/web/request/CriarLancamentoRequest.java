@@ -9,8 +9,9 @@ import java.util.List;
 
 public record CriarLancamentoRequest(@NotEmpty List<@Valid PartidaRequest> partidas) {
 
-    public CriarLancamentoCommand toComand() {
+    public CriarLancamentoCommand toCommand(String idempotencyKey) {
         return new CriarLancamentoCommand(
+                idempotencyKey,
                 partidas.stream()
                         .map(p -> new PartidaCommand(p.contaId(), p.tipo(), p.valorEmCentavos()))
                         .toList());

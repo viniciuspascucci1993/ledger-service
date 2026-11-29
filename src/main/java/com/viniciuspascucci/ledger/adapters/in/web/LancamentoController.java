@@ -4,7 +4,6 @@ import com.viniciuspascucci.ledger.adapters.in.web.request.CriarLancamentoReques
 import com.viniciuspascucci.ledger.adapters.in.web.response.LancamentoResponse;
 import com.viniciuspascucci.ledger.application.exception.LancamentoNaoEncontradoException;
 import com.viniciuspascucci.ledger.application.port.in.BuscarLancamentoUseCase;
-import com.viniciuspascucci.ledger.application.port.in.CriarLancamentoCommand;
 import com.viniciuspascucci.ledger.application.port.in.CriarLancamentoUseCase;
 import com.viniciuspascucci.ledger.domain.Lancamento;
 import jakarta.validation.Valid;
@@ -29,11 +28,11 @@ public class LancamentoController {
     }
 
     @PostMapping
-    ResponseEntity<LancamentoResponse> criar(@Valid @RequestBody CriarLancamentoRequest request) {
-        // 1. request.toCommand() → chamar o use case
-        Lancamento lancamento = criarLancamentoUseCase.criar(request.toComand());
+    ResponseEntity<LancamentoResponse> criar(
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
+            @Valid @RequestBody CriarLancamentoRequest request) {
+        Lancamento lancamento = criarLancamentoUseCase.criar(request.toCommand(idempotencyKey));
 
-        // 2. montar a URI do Location: "/v1/lancamentos/" + id
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
