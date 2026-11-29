@@ -6,13 +6,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Persistable;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "idempotency_keys")
-public class ChaveIdempotenciaEntity {
+public class ChaveIdempotenciaEntity implements Persistable<String> {
 
     @Id
     @Column(name = "chave")
@@ -49,5 +51,15 @@ public class ChaveIdempotenciaEntity {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    @Override
+    public @Nullable String getId() {
+        return chave;
+    }
+
+    @Override
+    public boolean isNew() {
+        return true;
     }
 }

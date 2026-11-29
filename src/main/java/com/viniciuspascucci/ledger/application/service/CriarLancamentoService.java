@@ -3,7 +3,6 @@ package com.viniciuspascucci.ledger.application.service;
 import com.viniciuspascucci.ledger.application.exception.ChaveIdempotenciaConflitoException;
 import com.viniciuspascucci.ledger.application.idempotencia.ChaveIdempotencia;
 import com.viniciuspascucci.ledger.application.port.in.CriarLancamentoCommand;
-import com.viniciuspascucci.ledger.application.port.in.CriarLancamentoUseCase;
 import com.viniciuspascucci.ledger.application.port.in.PartidaCommand;
 import com.viniciuspascucci.ledger.application.port.out.ChaveIdempotenciaRepository;
 import com.viniciuspascucci.ledger.application.port.out.LancamentoRepository;
@@ -23,7 +22,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class CriarLancamentoService implements CriarLancamentoUseCase {
+public class CriarLancamentoService {
 
     private final LancamentoRepository lancamentoRepository;
     private final ChaveIdempotenciaRepository chaveIdempotenciaRepository;
@@ -33,7 +32,6 @@ public class CriarLancamentoService implements CriarLancamentoUseCase {
         this.chaveIdempotenciaRepository = chaveIdempotenciaRepository;
     }
 
-    @Override
     @Transactional
     public Lancamento criar(CriarLancamentoCommand comando) {
 
