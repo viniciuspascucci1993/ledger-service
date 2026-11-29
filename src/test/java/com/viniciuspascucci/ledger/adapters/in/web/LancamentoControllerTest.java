@@ -1,7 +1,7 @@
 package com.viniciuspascucci.ledger.adapters.in.web;
 
+import com.viniciuspascucci.ledger.application.exception.ChaveIdempotenciaConflitoException;
 import com.viniciuspascucci.ledger.application.port.in.BuscarLancamentoUseCase;
-import com.viniciuspascucci.ledger.application.port.in.CriarLancamentoCommand;
 import com.viniciuspascucci.ledger.application.port.in.CriarLancamentoUseCase;
 import com.viniciuspascucci.ledger.domain.Lancamento;
 import com.viniciuspascucci.ledger.domain.LancamentoDesequilibradoException;
@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -57,6 +58,7 @@ public class LancamentoControllerTest {
         when(criarLancamentoUseCase.criar(any())).thenReturn(lancamento);
 
         mockMvc.perform(post("/v1/lancamentos")
+                        .header("Idempotency-Key", "chave-teste")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CORPO_VALIDO))
                 .andExpect(status().isCreated())
@@ -71,6 +73,7 @@ public class LancamentoControllerTest {
                 new LancamentoDesequilibradoException("Debitos (5000) diferentes de creditos (4000)"));
 
         mockMvc.perform(post("/v1/lancamentos")
+                        .header("Idempotency-Key", "chave-teste")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CORPO_VALIDO))
                 .andExpect(status().is(422))
@@ -84,6 +87,7 @@ public class LancamentoControllerTest {
     void deveRetornar400QuandoValorInvalido() throws Exception {
     String corpoValido = CORPO_VALIDO.replaceFirst("5000", "\"abc\"");
         mockMvc.perform(post("/v1/lancamentos")
+                        .header("Idempotency-Key", "chave-teste")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(corpoValido))
                 .andExpect(status().isBadRequest());
@@ -95,6 +99,7 @@ public class LancamentoControllerTest {
         String corpoNegativo = CORPO_VALIDO.replaceFirst("5000", "-100");
 
         mockMvc.perform(post("/v1/lancamentos")
+                        .header("Idempotency-Key", "chave-teste")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(corpoNegativo))
                 .andExpect(status().isBadRequest())
@@ -126,5 +131,36 @@ public class LancamentoControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.title").value("Lançamento não encontrado"));
+    }
+
+    @Test
+    @DisplayName("POST sem Idempotency-Key deveria retornar 400 sem chamar o caso de uso")
+    void deveRetornar400SemIdempotencyKey() throws Exception {
+        mockMvc.perform(post("/v1/lancamentos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CORPO_VALIDO))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+
+        verify(criarLancamentoUseCase, never()).criar(any());
+    }
+
+    @Test
+    @DisplayName("POST com Idempotency-Key reutilizada com corpo diferente deveria retornar 422")
+    void deveRetornar422QuandoChaveReutilizada() throws Exception {
+        // Arrange: ???
+        when(criarLancamentoUseCase.criar(any())).thenThrow(
+                new ChaveIdempotenciaConflitoException("chave-teste"));
+        // Act: ???
+        mockMvc.perform(post("/v1/lancamentos")
+                        .header("Idempotency-Key", "chave-teste")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CORPO_VALIDO))
+        // Assert: ???
+                .andExpect(status().is(422))
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value(containsString("chave-teste")))
+                .andExpect(jsonPath("$.status").value(422));
+
     }
 }
