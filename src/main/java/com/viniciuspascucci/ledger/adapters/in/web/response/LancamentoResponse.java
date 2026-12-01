@@ -1,6 +1,5 @@
 package com.viniciuspascucci.ledger.adapters.in.web.response;
 
-import com.viniciuspascucci.ledger.application.port.in.PartidaCommand;
 import com.viniciuspascucci.ledger.domain.Lancamento;
 
 import java.time.Instant;
