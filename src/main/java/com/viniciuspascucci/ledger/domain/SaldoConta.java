@@ -4,18 +4,18 @@ import java.util.UUID;
 
 public class SaldoConta {
 
-    private final UUID id;
+    private final UUID contaId;
     private final long totalDebitosEmCentavos;
     private final long totalCreditosEmCentavos;
 
-    public SaldoConta(UUID id, long totalDebitosEmCentavos, long totalCreditosEmCentavos) {
-        this.id = id;
+    public SaldoConta(UUID contaId, long totalDebitosEmCentavos, long totalCreditosEmCentavos) {
+        this.contaId = contaId;
         this.totalDebitosEmCentavos = totalDebitosEmCentavos;
         this.totalCreditosEmCentavos = totalCreditosEmCentavos;
     }
 
-    public UUID getId() {
-        return id;
+    public UUID getContaId() {
+        return contaId;
     }
 
     public long getTotalDebitosEmCentavos() {
