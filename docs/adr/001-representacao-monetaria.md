@@ -45,3 +45,18 @@ No banco, o valor usa coluna `BIGINT` e a moeda `CHAR(3)`.
 - A conversão entre centavos e reais acontece apenas na borda da API; o domínio trabalha somente com centavos.
 - O valor de uma partida deve ser maior que zero; o lado (débito ou crédito) indica a direção.
 - Ao calcular percentuais, o resultado é arredondado com `HALF_UP`, de forma explícita.
+
+## Atualização (05/dez/2026): divisão de valores
+
+Sugestão recebida em revisão pública do ADR: arredondar cada parte de uma divisão
+não basta, porque as partes deixam de somar o total
+(R$ 10,00 ÷ 3 → 333 + 333 + 333 = 999 centavos).
+
+Regra: cada parte recebe a divisão inteira do total em centavos, e o resto é
+distribuído um centavo por vez às primeiras partes, na ordem.
+
+- 1000 ÷ 3 → [334, 333, 333]
+- 1000 ÷ 6 → [167, 167, 167, 167, 166, 166]
+
+A soma das partes é sempre igual ao total, e a regra é determinística: o mesmo
+pedido gera sempre o mesmo resultado.
