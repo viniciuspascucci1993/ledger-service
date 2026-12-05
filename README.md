@@ -10,6 +10,7 @@ Razão contábil de dupla entrada (double-entry ledger) com foco em consistênci
 
 - [ADR-001: Representação monetária](docs/adr/001-representacao-monetaria.md)
 - [ADR-002: Idempotency-Key](docs/adr/002-idempotency-key.md)
+- [ADR-003: Saldo em Conta](003-saldo-da-conta.md)
 
 ## Como rodar
 
