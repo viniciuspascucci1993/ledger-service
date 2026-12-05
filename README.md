@@ -9,6 +9,7 @@ Razão contábil de dupla entrada (double-entry ledger) com foco em consistênci
 ## Decisões (ADRs)
 
 - [ADR-001: Representação monetária](docs/adr/001-representacao-monetaria.md)
+- [ADR-002: Idempotency-Key](docs/adr/002-idempotency-key.md)
 
 ## Como rodar
 
