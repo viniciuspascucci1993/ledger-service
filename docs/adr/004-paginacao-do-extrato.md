@@ -19,9 +19,14 @@ O `criado_em` fica na tabela `lancamentos` e o `conta_id` em `partidas`, e um í
 
 Índice composto: `partidas (conta_id, criado_em DESC, id DESC)`.
 
+O cursor trafega na API como um **token opaco**: o texto `criadoEm|id` codificado em Base64 URL-safe, sem padding. O cliente recebe o `proximoCursor` pronto na resposta e o devolve como está, em `?cursor=`. A conversão entre token e `CursorExtrato` fica no adapter web (`CursorExtratoCodec`), porque é um detalhe do transporte HTTP; o caso de uso trabalha só com `CursorExtrato`. Token malformado retorna 400.
+
+O token não é um mecanismo de segurança (Base64 não é criptografia): ele existe para que o formato interno do cursor não vire parte do contrato público e possa mudar sem quebrar clientes.
+
 ## Alternativas consideradas
 - **Offset** (`LIMIT/OFFSET`, o `Pageable` do Spring): descartado porque o extrato recebe escritas constantes, cresce sem limite e não admite item repetido. Seria aceitável numa tela administrativa com volume pequeno.
 - **Cursor com JOIN em `lancamentos`**, sem copiar o `criado_em`: descartado porque, sem índice composto possível, o banco ordenaria todas as partidas da conta a cada página.
+- **Cursor em dois parâmetros visíveis** (`cursorCriadoEm` e `cursorId`): descartado porque expõe o formato interno como contrato público (mudar os campos quebraria os clientes), convida o cliente a montar cursores à mão e exige codificar caracteres como `:` e `+` na URL.
 
 ## Consequências
 Ganhos:

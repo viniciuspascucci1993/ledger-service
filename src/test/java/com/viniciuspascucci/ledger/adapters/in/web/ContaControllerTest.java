@@ -1,7 +1,8 @@
 package com.viniciuspascucci.ledger.adapters.in.web;
 
+import com.viniciuspascucci.ledger.application.port.in.ConsultarExtratoUseCase;
 import com.viniciuspascucci.ledger.application.port.in.ConsultarSaldoUseCase;
-import com.viniciuspascucci.ledger.domain.SaldoConta;
+import com.viniciuspascucci.ledger.domain.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,11 +10,14 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -25,6 +29,9 @@ public class ContaControllerTest {
 
     @MockitoBean
     private ConsultarSaldoUseCase consultarSaldo;
+
+    @MockitoBean
+    private ConsultarExtratoUseCase consultarExtrato;
 
     @Test
     @DisplayName("GET do saldo deveria retornar 200 com os totais e o saldo")
@@ -38,5 +45,44 @@ public class ContaControllerTest {
                 .andExpect(jsonPath("$.totalDebitosEmCentavos").value(7000))
                 .andExpect(jsonPath("$.totalCreditosEmCentavos").value(3000))
                 .andExpect(jsonPath("$.saldoEmCentavos").value(4000));
+    }
+
+    @Test
+    @DisplayName("Deve retornar primeira pagina com proximo cursor")
+    void deveRetornarPrimeiraPaginaComProximoCursor() throws Exception {
+        UUID contaId = UUID.randomUUID();
+        var item = new ItemExtrato(UUID.randomUUID(), UUID.randomUUID(), TipoPartida.DEBITO,
+                5000, Instant.parse("2026-12-12T10:00:00Z"));
+        var proximo = new CursorExtrato(item.getPartidaId(), item.getCriadoEm());
+
+        when(consultarExtrato.consultar(contaId, null, 20)).thenReturn(new PaginaExtrato(
+                List.of(item), proximo));
+
+        mockMvc.perform(get("/v1/contas/{id}/extrato", contaId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens.length()").value(1))
+                .andExpect(jsonPath("$.itens[0].valorEmCentavos").value(5000))
+                .andExpect(jsonPath("$.proximoCursor").value(CursorExtratoCodec.codificar(proximo)));
+    }
+
+    @Test
+    @DisplayName("Deve Retornar 400 quando tamanho for maior que 100")
+    void deveRetornar400QuandoTamanhoMaiorQue100() throws Exception{
+        UUID contaId = UUID.randomUUID();
+
+        mockMvc.perform(get("/v1/contas/{id}/extrato", contaId).param("tamanho", "500"))
+                .andExpect(status().isBadRequest());
+        verify(consultarExtrato, never()).consultar(any(), any(), anyInt());
+    }
+
+    @Test
+    @DisplayName("Deve Retornar 400 quando cursor for inválido")
+    void deveRetornar400QuandoCursorInvalido() throws Exception {
+        UUID contaId = UUID.randomUUID();
+
+        mockMvc.perform(get("/v1/contas/{id}/extrato", contaId).param("cursor", "abc!!!"))
+                .andExpect(status().isBadRequest());
+        verify(consultarExtrato, never()).consultar(any(), any(), anyInt());
+
     }
 }
