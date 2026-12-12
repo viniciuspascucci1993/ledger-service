@@ -3,6 +3,7 @@ package com.viniciuspascucci.ledger.adapters.in.web;
 import com.viniciuspascucci.ledger.application.exception.ChaveIdempotenciaConflitoException;
 import com.viniciuspascucci.ledger.application.exception.LancamentoNaoEncontradoException;
 import com.viniciuspascucci.ledger.domain.LancamentoDesequilibradoException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -31,5 +32,12 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), ex.getMessage());
         problemDetail.setTitle("Idempotency-Key já utilizada");
         return problemDetail;
+    }
+
+    @ExceptionHandler(CursorInvalidoException.class)
+    ProblemDetail handleCursorInvalido(CursorInvalidoException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(400), ex.getMessage());
+        problem.setTitle("Cursor inválido");
+        return problem;
     }
 }
