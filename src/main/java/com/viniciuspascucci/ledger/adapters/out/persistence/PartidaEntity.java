@@ -3,6 +3,7 @@ package com.viniciuspascucci.ledger.adapters.out.persistence;
 import com.viniciuspascucci.ledger.domain.TipoPartida;
 import jakarta.persistence.*;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -25,14 +26,19 @@ public class PartidaEntity {
     @Column(name = "valor_em_centavos", nullable = false)
     private long valorEmCentavos;
 
+    @Column(name = "criado_em", nullable = false)
+    private Instant criadoEm;
+
     protected PartidaEntity() { }
 
-    public PartidaEntity(UUID id, UUID lancamentoId, UUID contaId, TipoPartida tipo, long valorEmCentavos) {
+    public PartidaEntity(UUID id, UUID lancamentoId, UUID contaId, TipoPartida tipo, long valorEmCentavos,
+                         Instant criadoEm) {
         this.id = id;
         this.lancamentoId = lancamentoId;
         this.contaId = contaId;
         this.tipo = tipo;
         this.valorEmCentavos = valorEmCentavos;
+        this.criadoEm = criadoEm;
     }
 
     public UUID getId() {
@@ -53,5 +59,9 @@ public class PartidaEntity {
 
     public long getValorEmCentavos() {
         return valorEmCentavos;
+    }
+
+    public Instant getCriadoEm() {
+        return criadoEm;
     }
 }

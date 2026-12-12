@@ -31,7 +31,7 @@ class LancamentoPersistenceAdapter implements LancamentoRepository {
                 .stream()
                 .map(partida -> new PartidaEntity(partida.getId(), lancamento.getId(),
                         partida.getContaId(), partida.getTipoPartida(),
-                        partida.getValorEmCentavos()))
+                        partida.getValorEmCentavos(), lancamento.getCriadoEm()))
                 .toList();
 
         partidaJpaRepository.saveAll(partidaEntities);
