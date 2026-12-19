@@ -50,7 +50,7 @@ class LancamentoPersistenceAdapter implements LancamentoRepository {
 
                     return Lancamento.reconstruir(lancamentoEntity.getId(),
                             lancamentoEntity.getCriadoEm(),
-                            partidas);
+                            partidas, null);
                 });
     }
 }
