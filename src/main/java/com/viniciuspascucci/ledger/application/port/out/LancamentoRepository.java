@@ -9,4 +9,5 @@ public interface LancamentoRepository {
 
     void salvar(Lancamento lancamento);
     Optional<Lancamento> buscarPorId(UUID id);
+    boolean existeEstornoDe(UUID lancamentoId);
 }

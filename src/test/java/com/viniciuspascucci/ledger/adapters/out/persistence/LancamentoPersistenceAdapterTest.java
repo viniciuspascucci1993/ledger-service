@@ -55,6 +55,36 @@ class LancamentoPersistenceAdapterTest {
 
         var resultado = lancamentoRepository.buscarPorId(UUID.randomUUID());
         assertTrue(resultado.isEmpty());
+    }
 
+    @Test
+    @DisplayName("Deve salvar e recuperar estorno com referencia ao original")
+    void deveSalvarERecuperarEstornoComReferenciaAoOriginal() {
+        var original = Lancamento.criar(List.of(Partida.debito(UUID.randomUUID(), 5000),
+                Partida.credito(UUID.randomUUID(), 5000)));
+
+        var estorno = original.estornar();
+        lancamentoRepository.salvar(original);
+        lancamentoRepository.salvar(estorno);
+
+        var recuperado = lancamentoRepository.buscarPorId(estorno.getId()).orElseThrow();
+
+        assertEquals(original.getId(), recuperado.getEstornoDe());
+        assertTrue(recuperado.isEstorno());
+    }
+
+    @Test
+    @DisplayName("Deve indicar se lançamento ja foi estornado")
+    void deveIndicarSeLancamentoJaFoiEstornado() {
+        var original = Lancamento.criar(List.of(Partida.debito(UUID.randomUUID(), 5000),
+                Partida.credito(UUID.randomUUID(), 5000)));
+        lancamentoRepository.salvar(original);
+
+        assertFalse(lancamentoRepository.existeEstornoDe(original.getId()));
+
+        var estorno = original.estornar();
+        lancamentoRepository.salvar(estorno);
+
+        assertTrue(lancamentoRepository.existeEstornoDe(original.getId()));
     }
 }

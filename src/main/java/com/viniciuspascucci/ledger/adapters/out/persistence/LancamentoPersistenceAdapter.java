@@ -24,7 +24,8 @@ class LancamentoPersistenceAdapter implements LancamentoRepository {
     @Override
     @Transactional
     public void salvar(Lancamento lancamento) {
-        var lancamentoEntity = new LancamentoEntity(lancamento.getId(), lancamento.getCriadoEm());
+        var lancamentoEntity = new LancamentoEntity(lancamento.getId(), lancamento.getCriadoEm(),
+                lancamento.getEstornoDe());
         lancamentoJpaRepository.save(lancamentoEntity);
 
         var partidaEntities = lancamento.getPartidas()
@@ -50,7 +51,12 @@ class LancamentoPersistenceAdapter implements LancamentoRepository {
 
                     return Lancamento.reconstruir(lancamentoEntity.getId(),
                             lancamentoEntity.getCriadoEm(),
-                            partidas, null);
+                            partidas, lancamentoEntity.getEstornoDe());
                 });
+    }
+
+    @Override
+    public boolean existeEstornoDe(UUID lancamentoId) {
+        return lancamentoJpaRepository.existsByEstornoDe(lancamentoId);
     }
 }

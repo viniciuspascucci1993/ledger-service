@@ -23,6 +23,12 @@ class LancamentoRepositoryEmMemoria implements LancamentoRepository {
         return Optional.ofNullable(lancamentos.get(id));
     }
 
+    @Override
+    public boolean existeEstornoDe(UUID lancamentoId) {
+        return lancamentos.values().stream()
+                .anyMatch(l -> lancamentoId.equals(l.getEstornoDe()));
+    }
+
     int total() {
         return lancamentos.size();
     }
