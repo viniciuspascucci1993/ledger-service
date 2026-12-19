@@ -1,0 +1,1 @@
+ALTER TABLE lancamentos ADD COLUMN estorno_de UUID NULL UNIQUE REFERENCES lancamentos (id);
