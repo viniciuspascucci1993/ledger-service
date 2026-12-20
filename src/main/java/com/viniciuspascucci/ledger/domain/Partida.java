@@ -34,6 +34,14 @@ public class Partida {
         return new Partida(id, contaId, tipoPartida, valorEmCentavos);
     }
 
+    public Partida inverter() {
+        if (this.tipoPartida == TipoPartida.DEBITO) {
+            return Partida.credito(this.contaId, this.valorEmCentavos);
+        } else {
+            return Partida.debito(this.contaId, this.valorEmCentavos);
+        }
+    }
+
     public UUID getId() {
         return id;
     }

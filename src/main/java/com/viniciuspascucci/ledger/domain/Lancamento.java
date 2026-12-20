@@ -10,11 +10,13 @@ public class Lancamento {
     private final UUID id;
     private final Instant criadoEm;
     private final List<Partida> partidas;
+    private final UUID estornoDe;
 
-    private Lancamento(UUID id, Instant criadoEm, List<Partida> partidas) {
+    private Lancamento(UUID id, Instant criadoEm, List<Partida> partidas, UUID estornoDe) {
         this.id = id;
         this.criadoEm = criadoEm;
         this.partidas = List.copyOf(partidas);
+        this.estornoDe = estornoDe;
     }
 
     public static Lancamento criar(List<Partida> partidas) {
@@ -39,13 +41,29 @@ public class Lancamento {
         }
 
 
-        return new Lancamento(UUID.randomUUID(), Instant.now().truncatedTo(ChronoUnit.MICROS), partidas);
+        return new Lancamento(UUID.randomUUID(), Instant.now().truncatedTo(ChronoUnit.MICROS), partidas, null);
     }
 
     // Recria um lançamento que JÁ EXISTE no banco
-    public static Lancamento reconstruir(UUID id, Instant criadoEm, List<Partida> partidas) {
-        return new Lancamento(id, criadoEm, partidas);
+    public static Lancamento reconstruir(UUID id, Instant criadoEm, List<Partida> partidas, UUID estornoDe) {
+        return new Lancamento(id, criadoEm, partidas, estornoDe);
     }
+
+    public boolean isEstorno() {
+        return estornoDe != null;
+    }
+
+    public Lancamento estornar() {
+        if (isEstorno()) {
+            throw new EstornoNaoPermitidoException("Um estorno não pode ser estornado: " + id);
+        }
+        List<Partida> invertidas = partidas.stream().map(Partida::inverter).toList();
+        return new Lancamento(UUID.randomUUID(),
+                Instant.now().truncatedTo(ChronoUnit.MICROS),
+                invertidas,
+                this.id);
+    }
+
 
     public UUID getId() {
         return id;
@@ -57,5 +75,9 @@ public class Lancamento {
 
     public List<Partida> getPartidas() {
         return partidas;
+    }
+
+    public UUID getEstornoDe() {
+        return estornoDe;
     }
 }

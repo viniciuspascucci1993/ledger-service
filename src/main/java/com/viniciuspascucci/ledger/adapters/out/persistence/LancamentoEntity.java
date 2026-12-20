@@ -18,11 +18,15 @@ public class LancamentoEntity {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
+    @Column(name = "estorno_de")
+    private UUID estornoDe;
+
     protected LancamentoEntity() { }
 
-    public LancamentoEntity(UUID id, Instant criadoEm) {
+    public LancamentoEntity(UUID id, Instant criadoEm, UUID estornoDe) {
         this.id = id;
         this.criadoEm = criadoEm;
+        this.estornoDe = estornoDe;
     }
 
     public UUID getId() {
@@ -33,4 +37,7 @@ public class LancamentoEntity {
         return criadoEm;
     }
 
+    public UUID getEstornoDe() {
+        return estornoDe;
+    }
 }

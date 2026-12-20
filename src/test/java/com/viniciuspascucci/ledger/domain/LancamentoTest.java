@@ -92,9 +92,61 @@ public class LancamentoTest {
         var debito = Partida.debito(UUID.randomUUID(), 100);
         var credito = Partida.credito(UUID.randomUUID(), 100);
 
-        var lancamento  = Lancamento.reconstruir(UUID.randomUUID(), Instant.now(), List.of(debito, credito));
+        var lancamento  = Lancamento.reconstruir(UUID.randomUUID(), Instant.now(), List.of(debito, credito), null);
 
         assertNotNull(lancamento.getId());
         assertNotNull(lancamento.getCriadoEm());
     }
+
+    @Test
+    @DisplayName("Deve criar estorno com partidas invertidas apontando para o original")
+    void deveCriarEstornoComPartidasInvertidasApontandoParaOriginal() {
+        UUID caixa = UUID.randomUUID();
+        UUID receita = UUID.randomUUID();
+        var original = Lancamento.criar(List.of(
+                Partida.debito(caixa, 5000),
+                Partida.credito(receita, 5000)));
+
+        // Act
+        var estorno = original.estornar();
+
+        //Assert
+        assertEquals(original.getId(), estorno.getEstornoDe());
+        assertTrue(estorno.isEstorno());
+        assertNotEquals(original.getId(), estorno.getId());
+
+        var partidaCaixa = estorno.getPartidas().stream()
+                .filter(p -> p.getContaId().equals(receita))
+                .findFirst().orElseThrow();
+
+        assertEquals(TipoPartida.DEBITO, partidaCaixa.getTipoPartida());
+    }
+
+    @Test
+    @DisplayName("Deve recusar estorno de um estorno")
+    void deveRecusarEstornoDeUmEstorno() {
+        // Arrange
+        UUID caixa = UUID.randomUUID();
+        UUID receita = UUID.randomUUID();
+        var original = Lancamento.criar(List.of(
+                Partida.debito(caixa, 5000),
+                Partida.credito(receita, 5000)));
+        var estorno = original.estornar();
+
+        assertThrows(EstornoNaoPermitidoException.class, estorno::estornar);
+    }
+
+    @Test
+    @DisplayName("Deve reconstruir estorno preservando o original")
+    void deveReconstruirEstornoPreservandoOriginal() {
+        UUID idOriginal = UUID.randomUUID();
+        var lancamento = Lancamento.reconstruir(UUID.randomUUID(), Instant.now(),
+                List.of(Partida.debito(UUID.randomUUID(), 100), Partida.credito(UUID.randomUUID(), 100)),
+                idOriginal);
+
+        assertEquals(idOriginal, lancamento.getEstornoDe());
+        assertTrue(lancamento.isEstorno());
+
+    }
+
 }

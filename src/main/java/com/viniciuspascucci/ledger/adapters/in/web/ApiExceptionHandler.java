@@ -2,6 +2,7 @@ package com.viniciuspascucci.ledger.adapters.in.web;
 
 import com.viniciuspascucci.ledger.application.exception.ChaveIdempotenciaConflitoException;
 import com.viniciuspascucci.ledger.application.exception.LancamentoNaoEncontradoException;
+import com.viniciuspascucci.ledger.domain.EstornoNaoPermitidoException;
 import com.viniciuspascucci.ledger.domain.LancamentoDesequilibradoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -38,6 +39,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail handleCursorInvalido(CursorInvalidoException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(400), ex.getMessage());
         problem.setTitle("Cursor inválido");
+        return problem;
+    }
+
+    @ExceptionHandler(EstornoNaoPermitidoException.class)
+    ProblemDetail handleEstornoNaoPermitido(EstornoNaoPermitidoException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), ex.getMessage());
+        problem.setTitle("Estorno não permitido");
         return problem;
     }
 }
