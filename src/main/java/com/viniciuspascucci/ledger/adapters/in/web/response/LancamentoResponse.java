@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-public record LancamentoResponse(UUID id, Instant criadoEm, List<PartidaResponse> partidas) {
+public record LancamentoResponse(UUID id, Instant criadoEm, List<PartidaResponse> partidas, UUID estornoDe) {
 
     public static LancamentoResponse from(Lancamento lancamento) {
         return new LancamentoResponse(
@@ -14,6 +14,7 @@ public record LancamentoResponse(UUID id, Instant criadoEm, List<PartidaResponse
                 lancamento.getCriadoEm(),
                 lancamento.getPartidas().stream()
                         .map(PartidaResponse::from)
-                        .toList());
+                        .toList(),
+                lancamento.getEstornoDe());
     }
 }

@@ -181,7 +181,8 @@ public class LancamentoControllerTest {
                 .header("Idempotency-Key", "chave-teste"))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/v1/lancamentos/" + estorno.getId())))
-                .andExpect(jsonPath("$.id").value(estorno.getId().toString()));
+                .andExpect(jsonPath("$.id").value(estorno.getId().toString()))
+                .andExpect(jsonPath("$.estornoDe").value(original.getId().toString()));
 
     }
 
