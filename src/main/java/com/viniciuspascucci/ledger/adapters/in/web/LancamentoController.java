@@ -5,6 +5,7 @@ import com.viniciuspascucci.ledger.adapters.in.web.response.LancamentoResponse;
 import com.viniciuspascucci.ledger.application.exception.LancamentoNaoEncontradoException;
 import com.viniciuspascucci.ledger.application.port.in.BuscarLancamentoUseCase;
 import com.viniciuspascucci.ledger.application.port.in.CriarLancamentoUseCase;
+import com.viniciuspascucci.ledger.application.port.in.EstornarLancamentoUseCase;
 import com.viniciuspascucci.ledger.domain.Lancamento;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -20,11 +21,14 @@ public class LancamentoController {
 
     private final CriarLancamentoUseCase criarLancamentoUseCase;
     private final BuscarLancamentoUseCase buscarLancamentoUseCase;
+    private final EstornarLancamentoUseCase estornarLancamentoUseCase;
 
     public LancamentoController(CriarLancamentoUseCase criarLancamentoUseCase,
-                                BuscarLancamentoUseCase buscarLancamentoUseCase) {
+                                BuscarLancamentoUseCase buscarLancamentoUseCase,
+                                EstornarLancamentoUseCase estornarLancamentoUseCase) {
         this.criarLancamentoUseCase = criarLancamentoUseCase;
         this.buscarLancamentoUseCase = buscarLancamentoUseCase;
+        this.estornarLancamentoUseCase = estornarLancamentoUseCase;
     }
 
     @PostMapping
@@ -48,6 +52,17 @@ public class LancamentoController {
                 .orElseThrow(() -> new LancamentoNaoEncontradoException(id));
 
         return ResponseEntity.ok(LancamentoResponse.from(lancamento));
+    }
 
+    @PostMapping("/{lancamentoId}/estorno")
+    ResponseEntity<LancamentoResponse> estornar(@PathVariable UUID lancamentoId,
+                                                @RequestHeader("Idempotency-Key") String idempotencyKey) {
+        Lancamento estornar = estornarLancamentoUseCase.estornar(lancamentoId);
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentContextPath()
+                .path("/v1/lancamentos/{id}")
+                .buildAndExpand(estornar.getId())
+                .toUri();
+        return ResponseEntity.created(location).body(LancamentoResponse.from(estornar));
     }
 }
