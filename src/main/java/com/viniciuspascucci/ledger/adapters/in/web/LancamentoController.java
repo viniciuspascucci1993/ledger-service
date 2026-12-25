@@ -57,7 +57,7 @@ public class LancamentoController {
     @PostMapping("/{lancamentoId}/estorno")
     ResponseEntity<LancamentoResponse> estornar(@PathVariable UUID lancamentoId,
                                                 @RequestHeader("Idempotency-Key") String idempotencyKey) {
-        Lancamento estornar = estornarLancamentoUseCase.estornar(lancamentoId);
+        Lancamento estornar = estornarLancamentoUseCase.estornar(lancamentoId, idempotencyKey);
         URI location = ServletUriComponentsBuilder
                 .fromCurrentContextPath()
                 .path("/v1/lancamentos/{id}")

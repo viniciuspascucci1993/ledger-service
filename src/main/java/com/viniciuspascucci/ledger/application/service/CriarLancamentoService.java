@@ -2,6 +2,7 @@ package com.viniciuspascucci.ledger.application.service;
 
 import com.viniciuspascucci.ledger.application.exception.ChaveIdempotenciaConflitoException;
 import com.viniciuspascucci.ledger.application.idempotencia.ChaveIdempotencia;
+import com.viniciuspascucci.ledger.application.idempotencia.HashRequisicao;
 import com.viniciuspascucci.ledger.application.port.in.CriarLancamentoCommand;
 import com.viniciuspascucci.ledger.application.port.in.PartidaCommand;
 import com.viniciuspascucci.ledger.application.port.out.ChaveIdempotenciaRepository;
@@ -72,15 +73,8 @@ public class CriarLancamentoService {
         String conteudo = comando.getPartidas().stream()
                 .map(p -> p.getContaId() + "|" + p.getTipo() + "|" + p.getValorEmCentavos())
                 .collect(Collectors.joining(";"));
+        return HashRequisicao.sha256Hex(conteudo);
 
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(conteudo.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 indisponível", ex);
-        }
     }
 
     private Partida toPartida(PartidaCommand command) {

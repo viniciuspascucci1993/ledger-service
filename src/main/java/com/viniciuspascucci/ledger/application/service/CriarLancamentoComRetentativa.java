@@ -20,9 +20,6 @@ public class CriarLancamentoComRetentativa implements CriarLancamentoUseCase {
         try {
             return criarLancamentoService.criar(comando);
         } catch (DataIntegrityViolationException ex) {
-            // Outra requisição gravou a mesma chave enquanto a nossa rodava.
-            // A nossa transação já fez rollback; tentando de novo, a chave existe
-            // e cai no replay (ou no conflito, se o corpo for diferente).
             return criarLancamentoService.criar(comando);
         }
     }
