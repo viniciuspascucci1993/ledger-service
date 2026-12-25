@@ -96,7 +96,11 @@ public class LancamentoControllerTest {
                         .header("Idempotency-Key", "chave-teste")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(corpoValido))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Corpo da requisição inválido"));
+
+        verify(criarLancamentoUseCase, never()).criar(any());
     }
 
     @Test
@@ -137,6 +141,17 @@ public class LancamentoControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.title").value("Lançamento não encontrado"));
+    }
+
+    @Test
+    @DisplayName("GET com id que não é UUID deveria retornar 400 com detail amigável")
+    void deveRetornar400QuandoIdNaoEUuid() throws Exception {
+        mockMvc.perform(get("/v1/lancamentos/{id}", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value(containsString("UUID")));
+
+        verify(buscarLancamentoUseCase, never()).buscarPorId(any());
     }
 
     @Test

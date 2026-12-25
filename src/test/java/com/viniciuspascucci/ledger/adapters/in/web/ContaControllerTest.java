@@ -7,19 +7,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ContaController.class)
 public class ContaControllerTest {
@@ -83,6 +83,18 @@ public class ContaControllerTest {
         mockMvc.perform(get("/v1/contas/{id}/extrato", contaId).param("cursor", "abc!!!"))
                 .andExpect(status().isBadRequest());
         verify(consultarExtrato, never()).consultar(any(), any(), anyInt());
+    }
 
+    @Test
+    @DisplayName("Extrato com tamanho acima do máximo deveria retornar 400 com detail amigável")
+    void deveRetornar400QuandoTamanhoAcimaDoMaximo() throws Exception {
+        mockMvc.perform(get("/v1/contas/{contaId}/extrato", UUID.randomUUID())
+                        .param("tamanho", "500"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Parâmetro inválido"))
+                .andExpect(jsonPath("$.detail").value(containsString("tamanho")));
+
+        verify(consultarExtrato, never()).consultar(any(), any(), anyInt());
     }
 }
