@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-public class EstornarLancamentoService implements EstornarLancamentoUseCase {
+public class EstornarLancamentoService {
 
     private final LancamentoRepository lancamentoRepository;
     private final ChaveIdempotenciaRepository chaveIdempotenciaRepository;
@@ -29,7 +29,6 @@ public class EstornarLancamentoService implements EstornarLancamentoUseCase {
         this.chaveIdempotenciaRepository = chaveIdempotenciaRepository;
     }
 
-    @Override
     @Transactional
     public Lancamento estornar(UUID lancamentoId, String idempotencyKey) {
 
