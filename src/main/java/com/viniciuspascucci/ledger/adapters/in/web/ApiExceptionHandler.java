@@ -4,12 +4,17 @@ import com.viniciuspascucci.ledger.application.exception.ChaveIdempotenciaConfli
 import com.viniciuspascucci.ledger.application.exception.LancamentoNaoEncontradoException;
 import com.viniciuspascucci.ledger.domain.EstornoNaoPermitidoException;
 import com.viniciuspascucci.ledger.domain.LancamentoDesequilibradoException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ProblemDetail;
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.http.*;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
@@ -47,5 +52,46 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), ex.getMessage());
         problem.setTitle("Estorno não permitido");
         return problem;
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException ex,
+                                                        HttpHeaders headers,
+                                                        HttpStatusCode statusCode,
+                                                        WebRequest request) {
+        String detail = "O parâmetro '" + ex.getPropertyName() + "' deve ser um "
+                + Objects.requireNonNull(ex.getRequiredType()).getSimpleName() + " válido";
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(statusCode, detail);
+        problem.setTitle("Parâmetro inválido");
+        return handleExceptionInternal(ex, problem, headers, statusCode, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex,
+                                                                            HttpHeaders headers,
+                                                                            HttpStatusCode statusCode,
+                                                                            WebRequest request) {
+        String detail = ex.getParameterValidationResults().stream()
+                .flatMap(resultado -> resultado.getResolvableErrors().stream()
+                        .map(erro -> resultado.getMethodParameter().getParameterName()
+                + ": " + erro.getDefaultMessage()))
+                .collect(Collectors.joining("; "));
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(statusCode, detail);
+        problem.setTitle("Parâmetro inválido");
+        return handleExceptionInternal(ex, problem, headers, statusCode, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex,
+                                                                  HttpHeaders headers,
+                                                                  HttpStatusCode statusCode,
+                                                                  WebRequest request) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(statusCode,
+                "O corpo da requisição está malformado ou tem um campo com tipo inválido");
+        problem.setTitle("Corpo da requisição inválido");
+        return handleExceptionInternal(ex, problem, headers, statusCode, request);
     }
 }

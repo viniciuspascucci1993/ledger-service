@@ -4,6 +4,7 @@ import com.viniciuspascucci.ledger.application.idempotencia.ChaveIdempotencia;
 import com.viniciuspascucci.ledger.application.port.out.ChaveIdempotenciaRepository;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.Optional;
 
 @Component
@@ -29,5 +30,10 @@ class ChaveIdempotenciaPersistenceAdapter implements ChaveIdempotenciaRepository
                 chave.getHashRequisicao(),
                 chave.getLancamentoId(),
                 chave.getCriadoEm()));
+    }
+
+    @Override
+    public int removerChavesCriadasAntesDe(Instant limite) {
+        return jpaRepository.removerChavesCriadasAntesDe(limite);
     }
 }

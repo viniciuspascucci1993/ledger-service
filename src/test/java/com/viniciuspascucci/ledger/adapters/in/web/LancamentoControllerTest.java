@@ -96,7 +96,11 @@ public class LancamentoControllerTest {
                         .header("Idempotency-Key", "chave-teste")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(corpoValido))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Corpo da requisição inválido"));
+
+        verify(criarLancamentoUseCase, never()).criar(any());
     }
 
     @Test
@@ -140,6 +144,17 @@ public class LancamentoControllerTest {
     }
 
     @Test
+    @DisplayName("GET com id que não é UUID deveria retornar 400 com detail amigável")
+    void deveRetornar400QuandoIdNaoEUuid() throws Exception {
+        mockMvc.perform(get("/v1/lancamentos/{id}", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value(containsString("UUID")));
+
+        verify(buscarLancamentoUseCase, never()).buscarPorId(any());
+    }
+
+    @Test
     @DisplayName("POST sem Idempotency-Key deveria retornar 400 sem chamar o caso de uso")
     void deveRetornar400SemIdempotencyKey() throws Exception {
         mockMvc.perform(post("/v1/lancamentos")
@@ -175,10 +190,10 @@ public class LancamentoControllerTest {
         var original = Lancamento.criar(List.of(Partida.debito(UUID.randomUUID(), 5000),
                 Partida.credito(UUID.randomUUID(), 5000)));
         var estorno = original.estornar();
-        when(estornarLancamentoUseCase.estornar(original.getId())).thenReturn(estorno);
+        when(estornarLancamentoUseCase.estornar(original.getId(), "chave-1")).thenReturn(estorno);
 
         mockMvc.perform(post("/v1/lancamentos/{id}/estorno", original.getId())
-                .header("Idempotency-Key", "chave-teste"))
+                .header("Idempotency-Key", "chave-1"))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/v1/lancamentos/" + estorno.getId())))
                 .andExpect(jsonPath("$.id").value(estorno.getId().toString()))
@@ -190,10 +205,10 @@ public class LancamentoControllerTest {
     @DisplayName("Deve retornar 404 ao estornar lançamento inexistente")
     void deveRetornar404AoEstornarLancamentoInexistente() throws Exception {
         UUID id = UUID.randomUUID();
-        when(estornarLancamentoUseCase.estornar(id)).thenThrow(new LancamentoNaoEncontradoException(id));
+        when(estornarLancamentoUseCase.estornar(id, "chave-1")).thenThrow(new LancamentoNaoEncontradoException(id));
 
         mockMvc.perform(post("/v1/lancamentos/{id}/estorno", id)
-                        .header("Idempotency-Key", "chave-teste"))
+                        .header("Idempotency-Key", "chave-1"))
                 .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.title").value("Lançamento não encontrado"));
     }
@@ -202,10 +217,10 @@ public class LancamentoControllerTest {
     @DisplayName("Deve retornar 422 quando estorno nao for permitido")
     void deveRetornar422QuandoEstornoNaoPermitido() throws Exception {
         UUID id = UUID.randomUUID();
-        when(estornarLancamentoUseCase.estornar(id)).thenThrow(new EstornoNaoPermitidoException("Lançamento ja foi estornado: " + id));
+        when(estornarLancamentoUseCase.estornar(id, "chave-1")).thenThrow(new EstornoNaoPermitidoException("Lançamento ja foi estornado: " + id));
 
         mockMvc.perform(post("/v1/lancamentos/{id}/estorno", id)
-                        .header("Idempotency-Key", "chave-teste"))
+                        .header("Idempotency-Key", "chave-1"))
                 .andExpect(status().is(422))
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value(containsString("Lançamento ja foi estornado: " + id)))
@@ -220,6 +235,6 @@ public class LancamentoControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
 
-        verify(estornarLancamentoUseCase, never()).estornar(any());
+        verify(estornarLancamentoUseCase, never()).estornar(any(), any());
     }
 }
